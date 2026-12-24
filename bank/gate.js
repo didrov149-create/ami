@@ -4,7 +4,7 @@ const gate = document.getElementById('gate'), msg = document.getElementById('gat
 const clean = s => decodeURIComponent(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 let safe;
 async function unlock(code) {
-  safe = safe || new Uint8Array(await (await fetch('safe.bin')).arrayBuffer());
+  safe = safe || new Uint8Array(await (await fetch('safe.bin', { cache: 'no-cache' })).arrayBuffer());
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: safe.slice(0, 16), iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: safe.slice(16, 28) }, key, safe.slice(28))));
