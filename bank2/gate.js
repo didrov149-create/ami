@@ -15,7 +15,7 @@ async function start(code) {
   const pics = Object.entries(data.photos).map(([name, b64]) => [name, URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'image/webp' }))]);
   await Promise.all([document.fonts.load('900 40px "Alumni Sans"', 'Кто'), document.fonts.load('500 20px "Golos Text"', 'Кто'), ...pics.map(([, u]) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })]);
   // случайная перезагрузка посреди показа вернёт на тот же шаг
-  self.claude = { hot: { data: (() => { try { return JSON.parse(sessionStorage.getItem('step2')); } catch { return null; } })(), snapshot(f) { addEventListener('pagehide', () => { try { const s = f(); s.cur > 0 && s.cur < 47 ? sessionStorage.setItem('step2', JSON.stringify(s)) : sessionStorage.removeItem('step2'); } catch { /* без памяти тоже работает */ } }); } } };
+  self.claude = { hot: { data: (() => { try { return JSON.parse(sessionStorage.getItem('step2')); } catch { return null; } })(), snapshot(f) { addEventListener('pagehide', () => { try { const s = f(); s.cur > 0 && s.cur < show.beats.length - 1 ? sessionStorage.setItem('step2', JSON.stringify(s)) : sessionStorage.removeItem('step2'); } catch { /* без памяти тоже работает */ } }); } } };
   for (const src of data.js) { const s = document.createElement('script'); s.textContent = pics.reduce((t, [name, u]) => t.split(name).join(u), src); document.body.append(s); }
   gate.classList.add('off'); setTimeout(() => gate.remove(), 400);
 }
